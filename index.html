@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>두근두근타운 작물 타이머</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1d2433;
+      --muted: #6b7380;
+      --primary: #4f6df5;
+      --primary-dark: #3d56c7;
+      --success: #11a36b;
+      --danger: #de4f60;
+      --border: #e8ecf3;
+      --shadow: 0 8px 24px rgba(21, 33, 66, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f7f9ff 0%, var(--bg) 30%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 42px;
+    }
+
+    .title {
+      font-size: clamp(24px, 5.4vw, 34px);
+      font-weight: 800;
+      margin: 10px 0 6px;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 2px 0 12px;
+      font-size: clamp(17px, 4.4vw, 21px);
+    }
+
+    .crop-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+
+    .crop-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: border-color .2s, background-color .2s;
+      background: #fff;
+    }
+
+    .crop-item:has(input:checked) {
+      border-color: #a8b6ff;
+      background: #f4f6ff;
+    }
+
+    .crop-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .crop-name { font-weight: 700; font-size: 16px; }
+    .crop-time { color: var(--muted); font-size: 13px; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button, input[type="url"] {
+      font: inherit;
+      border-radius: 12px;
+    }
+
+    button {
+      border: none;
+      min-height: 48px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #edf1ff; color: #2c3f8f; }
+    .btn-danger { background: #ffeef0; color: #a02834; }
+
+    .full { width: 100%; }
+
+    .webhook-wrap {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .webhook-wrap input {
+      border: 1.5px solid var(--border);
+      background: #fbfcff;
+      min-height: 46px;
+      padding: 0 12px;
+      width: 100%;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .timer-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .timer-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .timer-crop {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .timer-remain {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .timer-remain.done {
+      color: var(--success);
+    }
+
+    .timer-meta {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .harvest-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #0d7d52;
+    }
+
+    .harvest-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 4px 0;
+      font-size: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .app { padding: 12px 10px 30px; }
+      .card { padding: 13px; border-radius: 14px; }
+      .crop-item { padding: 10px; }
+      button { min-height: 50px; }
+      .timer-remain { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1 class="title">🌱 두근두근타운 작물 타이머</h1>
+    <p class="subtitle">작물 선택 → 심기 완료 → 수확 타이머 확인까지 한 번에!</p>
+
+    <section class="card">
+      <h2>1) 심을 작물 선택</h2>
+      <div id="cropList" class="crop-grid"></div>
+      <div class="actions">
+        <button id="plantBtn" class="btn-primary full">심기 완료</button>
+        <button id="notifyBtn" class="btn-secondary full">브라우저 알림 권한 요청</button>
+      </div>
+      <div class="webhook-wrap">
+        <label for="webhookInput"><strong>디스코드 웹훅 URL (선택)</strong></label>
+        <input id="webhookInput" type="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+        <button id="saveWebhookBtn" class="btn-secondary full">웹훅 저장</button>
+      </div>
+      <p id="statusText" class="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>2) 타이머 목록</h2>
+      <div id="timerList" class="timer-list"></div>
+      <p id="emptyText" class="empty">현재 진행 중인 타이머가 없어요.</p>
+      <div class="actions">
+        <button id="clearHarvestedBtn" class="btn-danger full">수확 완료 항목 정리</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CROPS_JSON = [
+      { id: "carrot", name: "당근", growthMinutes: 10 },
+      { id: "potato", name: "감자", growthMinutes: 20 },
+      { id: "corn", name: "옥수수", growthMinutes: 40 },
+      { id: "strawberry", name: "딸기", growthMinutes: 60 },
+      { id: "pumpkin", name: "호박", growthMinutes: 90 },
+      { id: "grape", name: "포도", growthMinutes: 120 }
+    ];
+
+    const STORAGE_KEY = "ddtown_crop_timers_v1";
+    const WEBHOOK_KEY = "ddtown_webhook_url_v1";
+
+    const cropListEl = document.getElementById("cropList");
+    const timerListEl = document.getElementById("timerList");
+    const emptyTextEl = document.getElementById("emptyText");
+    const statusTextEl = document.getElementById("statusText");
+    const webhookInputEl = document.getElementById("webhookInput");
+
+    let timers = loadTimers();
+
+    function formatDuration(ms) {
+      const safe = Math.max(ms, 0);
+      const totalSec = Math.floor(safe / 1000);
+      const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function formatClock(ts) {
+      return new Date(ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function setStatus(message) {
+      statusTextEl.textContent = message;
+    }
+
+    function loadTimers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTimers() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(timers));
+    }
+
+    function renderCropList() {
+      cropListEl.innerHTML = CROPS_JSON.map(crop => `
+        <label class="crop-item">
+          <input type="checkbox" data-crop-id="${crop.id}" />
+          <span>
+            <div class="crop-name">${crop.name}</div>
+            <div class="crop-time">성장 ${crop.growthMinutes}분</div>
+          </span>
+        </label>
+      `).join("");
+    }
+
+    function createBeep() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.value = 0.001;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+      osc.stop(ctx.currentTime + 0.55);
+    }
+
+    async function notifyDiscord(timer) {
+      const url = localStorage.getItem(WEBHOOK_KEY);
+      if (!url) return;
+      const content = `🌾 **${timer.cropName}** 수확 시간이 되었습니다!\n예정 시각: ${formatClock(timer.harvestAt)}`;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content })
+        });
+      } catch (err) {
+        console.warn("웹훅 전송 실패:", err);
+      }
+    }
+
+    function notifyBrowser(timer) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("두근두근타운 수확 알림", {
+          body: `${timer.cropName} 수확 시간이 되었어요!`,
+          icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E"
+        });
+      }
+      createBeep();
+    }
+
+    function maybeTriggerDone(timer, remainingMs) {
+      if (remainingMs > 0 || timer.notified) return;
+      timer.notified = true;
+      notifyBrowser(timer);
+      if (!timer.webhookSent) {
+        timer.webhookSent = true;
+        notifyDiscord(timer);
+      }
+      saveTimers();
+    }
+
+    function renderTimers() {
+      if (!timers.length) {
+        timerListEl.innerHTML = "";
+        emptyTextEl.style.display = "block";
+        return;
+      }
+
+      emptyTextEl.style.display = "none";
+      const now = Date.now();
+
+      timerListEl.innerHTML = timers.map(timer => {
+        const remainingMs = timer.harvestAt - now;
+        const isDone = remainingMs <= 0;
+        maybeTriggerDone(timer, remainingMs);
+        return `
+          <article class="timer-item" data-id="${timer.id}">
+            <div class="timer-top">
+              <div class="timer-crop">${timer.cropName}</div>
+              <div class="timer-remain ${isDone ? "done" : ""}">${isDone ? "수확 가능!" : formatDuration(remainingMs)}</div>
+            </div>
+            <div class="timer-meta">수확 예정: ${formatClock(timer.harvestAt)}</div>
+            ${isDone ? `
+              <label class="harvest-row">
+                <input type="checkbox" data-harvested-id="${timer.id}" ${timer.harvested ? "checked" : ""} />
+                수확 완료 처리
+              </label>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function plantSelectedCrops() {
+      const checked = [...document.querySelectorAll("input[data-crop-id]:checked")];
+      if (!checked.length) {
+        setStatus("먼저 작물을 하나 이상 선택해주세요.");
+        return;
+      }
+
+      const now = Date.now();
+      const additions = checked.map(input => {
+        const crop = CROPS_JSON.find(c => c.id === input.dataset.cropId);
+        const harvestAt = now + crop.growthMinutes * 60 * 1000;
+        input.checked = false;
+        return {
+          id: `${crop.id}_${now}_${Math.random().toString(16).slice(2)}`,
+          cropId: crop.id,
+          cropName: crop.name,
+          harvestAt,
+          notified: false,
+          webhookSent: false,
+          harvested: false
+        };
+      });
+
+      timers = [...timers, ...additions].sort((a, b) => a.harvestAt - b.harvestAt);
+      saveTimers();
+      renderTimers();
+      setStatus(`${additions.length}개 작물 심기 완료!`);
+    }
+
+    async function requestNotifyPermission() {
+      if (!("Notification" in window)) {
+        setStatus("이 브라우저는 Notification API를 지원하지 않습니다.");
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      setStatus(permission === "granted" ? "브라우저 알림 권한이 허용되었습니다." : "알림 권한이 허용되지 않았습니다.");
+    }
+
+    function saveWebhookUrl() {
+      const value = webhookInputEl.value.trim();
+      if (!value) {
+        localStorage.removeItem(WEBHOOK_KEY);
+        setStatus("웹훅 설정을 제거했습니다.");
+        return;
+      }
+      if (!/^https:\/\/discord\.com\/api\/webhooks\//.test(value)) {
+        setStatus("디스코드 웹훅 URL 형식이 올바르지 않습니다.");
+        return;
+      }
+      localStorage.setItem(WEBHOOK_KEY, value);
+      setStatus("디스코드 웹훅 URL 저장 완료.");
+    }
+
+    function onTimerListChange(e) {
+      const checkbox = e.target.closest("input[data-harvested-id]");
+      if (!checkbox) return;
+      const target = timers.find(t => t.id === checkbox.dataset.harvestedId);
+      if (!target) return;
+      target.harvested = checkbox.checked;
+      saveTimers();
+    }
+
+    function clearHarvested() {
+      const before = timers.length;
+      timers = timers.filter(t => !t.harvested);
+      const removed = before - timers.length;
+      saveTimers();
+      renderTimers();
+      setStatus(removed ? `${removed}개 항목을 정리했습니다.` : "정리할 수확 완료 항목이 없습니다.");
+    }
+
+    document.getElementById("plantBtn").addEventListener("click", plantSelectedCrops);
+    document.getElementById("notifyBtn").addEventListener("click", requestNotifyPermission);
+    document.getElementById("saveWebhookBtn").addEventListener("click", saveWebhookUrl);
+    document.getElementById("clearHarvestedBtn").addEventListener("click", clearHarvested);
+    timerListEl.addEventListener("change", onTimerListChange);
+
+    webhookInputEl.value = localStorage.getItem(WEBHOOK_KEY) || "";
+    renderCropList();
+    renderTimers();
+    setInterval(renderTimers, 1000);
+  </script>
+</body>
+</html>
