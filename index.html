@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>헤어 도감</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="container">
+      <h1>헤어 도감</h1>
+      <p>면접, 관리, 스타일링 목적에 맞게 헤어스타일/시술/도구를 한 번에 찾으세요.</p>
+    </header>
+
+    <main class="container">
+      <section class="panel">
+        <div class="filter-group" aria-label="성별 탭">
+          <button class="tab-btn active" data-gender="male">남자</button>
+          <button class="tab-btn" data-gender="female">여자</button>
+        </div>
+
+        <div class="filter-group" aria-label="목적 필터">
+          <span class="group-label">목적</span>
+          <button class="filter-btn active" data-filter-type="purpose" data-value="all">전체</button>
+          <button class="filter-btn" data-filter-type="purpose" data-value="면접">면접</button>
+          <button class="filter-btn" data-filter-type="purpose" data-value="관리쉬움">관리쉬움</button>
+          <button class="filter-btn" data-filter-type="purpose" data-value="고정력">고정력</button>
+        </div>
+
+        <div class="filter-group" aria-label="길이 필터">
+          <span class="group-label">길이</span>
+          <button class="filter-btn active" data-filter-type="length" data-value="all">전체</button>
+          <button class="filter-btn" data-filter-type="length" data-value="buzz">삭발</button>
+          <button class="filter-btn" data-filter-type="length" data-value="short">숏</button>
+          <button class="filter-btn" data-filter-type="length" data-value="mid">미디엄</button>
+          <button class="filter-btn" data-filter-type="length" data-value="long">롱</button>
+        </div>
+
+        <div class="filter-group search-row">
+          <label for="searchInput" class="group-label">검색</label>
+          <input id="searchInput" type="search" placeholder="스타일명, 설명, 태그 검색" />
+        </div>
+      </section>
+
+      <section class="section-grid" id="sectionsContainer"></section>
+    </main>
+
+    <template id="cardTemplate">
+      <article class="card">
+        <div class="card-image-wrap">
+          <img class="card-image" alt="헤어 스타일 이미지" />
+        </div>
+        <div class="card-body">
+          <h3 class="card-title"></h3>
+          <div class="badge-row">
+            <span class="badge category"></span>
+            <span class="badge length"></span>
+            <span class="badge care"></span>
+          </div>
+          <p class="card-description"></p>
+          <p><strong>요청 문장:</strong> <span class="request-sentence"></span></p>
+          <p><strong>태그:</strong> <span class="tags"></span></p>
+          <p><strong>추천 도구:</strong> <span class="tools"></span></p>
+          <p><strong>추천 제품:</strong> <span class="products"></span></p>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
